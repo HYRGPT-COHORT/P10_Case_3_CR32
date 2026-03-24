@@ -1,0 +1,145 @@
+<div class="create-project-container">
+  <div class="card cp-card shadow-sm">
+    <div class="card-header bg-dark text-white d-flex align-items-center gap-2">
+      <h4 class="mb-0 d-flex align-items-center gap-2">
+        <i class="bi bi-plus-square-fill"></i>
+        Create New Project
+      </h4>
+      <button class="btn btn-outline-light btn-sm ms-auto" (click)="onCancel()">
+    <i class="bi bi-arrow-left"></i> Back to dashboard
+  </button>
+
+    </div>
+
+
+    <div class="card-body cp-body">
+      <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        {{ successMessage }}
+        <button type="button" class="btn-close" (click)="successMessage=''"></button>
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        {{ errorMessage }}
+        <button type="button" class="btn-close" (click)="errorMessage=''"></button>
+      </div>
+
+      <form [formGroup]="projectForm" (ngSubmit)="onSubmit()">
+        <!-- Project Owner (Read-only) -->
+        <div class="mb-3">
+          <label class="form-label">
+            Project Owner <span class="text-danger">*</span>
+          </label>
+          <input
+            type="text"
+            class="form-control"
+            [value]="user?.name || 'Current User'"
+            readonly
+          />
+          <small class="text-muted">You are assigned as the project owner.</small>
+        </div>
+
+        <!-- Project Name -->
+        <div class="mb-3">
+          <label for="projectName" class="form-label">
+            Project Name <span class="text-danger">*</span>
+          </label>
+          <input
+            type="text"
+            id="projectName"
+            class="form-control"
+            formControlName="projectName"
+            placeholder="Enter project name"
+            
+          />
+
+          <div *ngIf="projectName?.invalid && projectName?.touched" class="invalid-feedback d-block">
+            <div *ngIf="projectName?.errors?.['required']">Project name is required.</div>
+            <div *ngIf="projectName?.errors?.['maxlength']">
+              Project name cannot exceed 150 characters.
+              (Current: {{ projectName?.value?.length }}/150)
+            </div>
+            <div *ngIf="projectName?.errors?.['pattern']">
+              Only letters, numbers, spaces, and special characters (-, /, |, .,') are allowed.
+            </div>
+          </div>
+
+          <small class="text-muted">
+            Max 150 characters.
+          </small>
+        </div>
+
+        <!-- Start Date -->
+        <div class="mb-3">
+          <label for="startDate" class="form-label">
+            Project Start Date <span class="text-danger">*</span>
+          </label>
+          <input
+            type="date"
+            id="startDate"
+            class="form-control"
+            formControlName="startDate"
+            [min]="today"
+            
+          />
+
+          <div *ngIf="startDate?.invalid && startDate?.touched" class="invalid-feedback d-block">
+            <div *ngIf="startDate?.errors?.['required']">Start date is required.</div>
+          </div>
+        </div>
+
+        <!-- End Date -->
+        <div class="mb-3">
+          <label for="endDate" class="form-label">
+            Project End Date <span class="text-danger">*</span>
+          </label>
+          <input
+            type="date"
+            id="endDate"
+            class="form-control"
+            formControlName="endDate"
+            [min]="minEndDate"
+            
+          />
+
+          <div *ngIf="endDate?.invalid && endDate?.touched" class="invalid-feedback d-block">
+            <div *ngIf="endDate?.errors?.['required']">End date is required.</div>
+            <div *ngIf="endDate?.errors?.['dateRange'] || projectForm.errors?.['dateRange']">
+              End date must be equal to or after the start date.
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex gap-2 mt-4 cp-actions">
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="projectForm.invalid || isSubmitting"
+          >
+            <span *ngIf="!isSubmitting">
+              <i class="bi bi-check-circle me-2"></i>Create Project
+            </span>
+            <span *ngIf="isSubmitting">
+              <span class="spinner-border spinner-border-sm me-2"></span>
+              Creating...
+            </span>
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-outline-light"
+            (click)="onReset()"
+            [disabled]="isSubmitting"
+          >
+            <i class="bi bi-arrow-clockwise me-2"></i>Reset
+          </button>
+
+          
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,418 @@
+<div class="container-fluid">
+  <div class="row g-0">
+
+    <!-- SIDEBAR -->
+    <div class="col-md-3 col-lg-2 bg-dark text-white vh-100 p-3 d-flex flex-column">
+
+      <!-- Profile -->
+      <div class="text-center">
+        <img 
+          [src]="user?.profile || 'https://via.placeholder.com/80'" 
+          class="rounded-circle mb-2"
+          width="80"
+          height="80"
+        />
+        <h5>{{ user?.name }}</h5>
+        <p class="small">{{ user?.email }}</p>
+      </div>
+
+      <!-- Stats -->
+      <div class="d-flex justify-content-between text-center my-3">
+        <div>
+          <h6>{{projects.length}}</h6>
+          <small>Projects</small>
+        </div>
+        <div>
+          <h6>{{issues.length}}</h6>
+          <small>Issues</small>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <div class="nav flex-column mt-3">
+
+        <a class="nav-link text-white px-2 py-2 d-flex align-items-center gap-2" (click)="section='dashboard'">
+          <i class="bi bi-house-door-fill"></i>
+          ProjectDashboard
+        </a>
+
+        <a class="nav-link text-white px-2 py-2 d-flex align-items-center gap-2" (click)="section='createProject'">
+          <i class="bi bi-plus-square-fill"></i>
+          Create Project
+        </a>
+
+        <a class="nav-link text-white px-2 py-2 d-flex align-items-center gap-2" (click)="section='createIssue'">
+          <i class="bi bi-bug-fill"></i>
+          Create Issue
+        </a>
+
+        <a class="nav-link text-white px-2 py-2 d-flex align-items-center gap-2"
+        (click)="section='deleteProject'">
+        <i class="bi bi-trash-fill"></i>
+        Delete Project
+         </a>
+
+      </div>
+
+      <!-- Logout -->
+      <button class="btn btn-danger mt-auto" (click)="logout()">Logout</button>
+
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="col-md-9 col-lg-10 p-4">
+
+      <!-- HEADER -->
+      <div class="d-flex justify-content-between align-items-center mb-4 p-3 bg-dark text-white rounded" style="margin-left: -20px;margin-right: -25px; margin-top: -20px;width: calc(100%+32px);">
+
+        <h4 class="mb-0 me-3">Issue Tracking System</h4>
+        
+        <!--search-->
+        <div *ngIf="section === 'dashboard'" class="input-group" style="width: 260px;">
+
+          <input 
+            type="text"
+            class="form-control"
+            placeholder="Search issues..."
+            [(ngModel)]="searchText"
+            (input)="applyFilters()"
+          >
+
+          <button 
+            class="btn btn-light"
+            type="button"
+            (click)="searchText=''; applyFilters()">
+            Clear
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- DASHBOARD SECTION -->
+      <div *ngIf="section === 'dashboard'">
+
+        <!-- NO PROJECT -->
+        <div *ngIf="projects.length === 0" class="text-center mt-5 ">
+          <h4 class="text-danger">No Projects Available!</h4>
+
+          <button class="btn mt-3 btn-sidebar"
+                  (click)="section='createProject'">
+            Create Project
+          </button>
+        </div>
+
+        <!-- PROJECT EXISTS -->
+        <div *ngIf="projects.length > 0">
+
+          <h5 class="mb-4">Project Dashboard</h5>
+
+          <!-- TOP ROW -->
+          <div class="row mb-3">
+            <div class="col-md-3">
+              <label class="form-label">Project</label>
+              <select class="form-select"
+                      [(ngModel)]="selectedProject"
+                      (change)="loadIssues()">
+                <option *ngFor="let p of projects" [ngValue]="p">
+                  {{ p.projectName }}
+                </option>
+              </select>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Owner</label>
+              <input type="text" class="form-control"
+                     [value]="user?.name" readonly>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Start Date</label>
+              <input type="text" class="form-control"
+                     [value]="selectedProject?.startDate | date:'yyyy-MM-dd'" readonly>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">End Date</label>
+              <input type="text" class="form-control"
+                     [value]="selectedProject?.endDate | date:'yyyy-MM-dd'" readonly>
+            </div>
+          </div>
+          
+
+          <!-- FILTERS -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <label class="form-label">Filter by Assignee</label>
+              <select class="form-select"
+                      [(ngModel)]="selectedAssignee"
+                      (change)="applyFilters()">
+                <option value="">All</option>
+                <option *ngFor="let u of projectAssignees" [value]="u.userId">
+                  {{ u.name }}
+                </option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Filter by Priority</label>
+              <select class="form-select"
+                      [(ngModel)]="filterPriority"
+                      (change)="applyFilters()">
+                <option value="ALL">All</option>
+                <option value="LOW">LOW</option>
+                <option value="MEDIUM">MEDIUM</option>
+                <option value="HIGH">HIGH</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- BOARD -->
+          <div *ngIf="selectedProject" class="board">
+            <div class="row g-3">
+
+              <!-- TO DO -->
+              <div class="col-md-3">
+                <div class="board-column col-todo">
+                  <div class="column-header">
+                    <div class="d-flex align-items-center justify-content-between">
+                      <div class="d-flex align-items-center gap-2">
+                        <span class="column-title d-flex align-items-center gap-2">
+                          <i class="bi bi-list-task text-danger"></i>
+                           TO DO</span>
+                        <span class="badge rounded-pill text-bg-secondary">{{ todo.length }}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="column-body" *ngIf="todo.length > 0">
+                    <div *ngFor="let i of todo; trackBy: trackByIssueId" 
+                          class="issue-card" 
+                          (click)="onIssueCardClick(i)"
+                           style="cursor: pointer;">
+                      <div class="issue-top">
+                        <span class="issue-meta">Id: {{ i.issueId }}</span>
+                        <span class="issue-meta">{{ i.createdOn | date:'dd-MM-yyyy' }}</span>
+                      </div>
+
+                      <div class="issue-title">#{{ i.issueId }} {{ i.summary }}</div>
+                      <div class="issue-desc">{{ i.description }}</div>
+
+                      <div class="issue-footer">
+                        <div class="d-flex align-items-center gap-2 min-w-0">
+                          <img [src]="getAssigneePhoto(i)" class="rounded-circle issue-avatar" alt="assignee" />
+                          <span class="issue-assignee text-truncate">{{ getAssigneeName(i) }}</span>
+                        </div>
+
+                        <span class="badge" [ngClass]="priorityBadgeClass(i.priority)">{{ i.priority }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- DEVELOPMENT -->
+              <div class="col-md-3">
+                <div class="board-column col-dev">
+                  <div class="column-header">
+                    <div class="d-flex align-items-center justify-content-between">
+                      <div class="d-flex align-items-center gap-2">
+                        <span class="column-title d-flex align-items-center gap-2">
+                          <i class="bi bi-code-slash text-warning"></i>
+                           DEVELOPMENT</span>
+                        <span class="badge rounded-pill text-bg-secondary">{{ development.length }}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="column-body " *ngIf="development.length > 0">
+                    <div *ngFor="let i of development; trackBy: trackByIssueId" class="issue-card" (click)="onIssueCardClick(i)"
+                           style="cursor: pointer;">
+                      <div class="issue-top">
+                        <span class="issue-meta">Id: {{ i.issueId }}</span>
+                        <span class="issue-meta">{{ i.createdOn | date:'dd-MM-yyyy' }}</span>
+                      </div>
+
+                      <div class="issue-title">#{{ i.issueId }} {{ i.summary }}</div>
+                      <div class="issue-desc">{{ i.description }}</div>
+
+                      <div class="issue-footer">
+                        <div class="d-flex align-items-center gap-2 min-w-0">
+                          <img [src]="getAssigneePhoto(i)" class="rounded-circle issue-avatar" alt="assignee" />
+                          <span class="issue-assignee text-truncate">{{ getAssigneeName(i) }}</span>
+                        </div>
+
+                        <span class="badge" [ngClass]="priorityBadgeClass(i.priority)">{{ i.priority }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TESTING -->
+              <div class="col-md-3">
+                <div class="board-column col-test">
+                  <div class="column-header">
+                    <div class="d-flex align-items-center justify-content-between">
+                      <div class="d-flex align-items-center gap-2">
+                        <span class="column-title d-flex align-items-center gap-2">
+                           <i class="bi bi-bug-fill text-info"></i>
+                           TESTING</span>
+                        <span class="badge rounded-pill text-bg-secondary">{{ testing.length }}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="column-body " *ngIf="testing.length > 0">
+                    <div *ngFor="let i of testing; trackBy: trackByIssueId" class="issue-card" (click)="onIssueCardClick(i)"
+                           style="cursor: pointer;">
+                      <div class="issue-top">
+                        <span class="issue-meta">Id: {{ i.issueId }}</span>
+                        <span class="issue-meta">{{ i.createdOn | date:'dd-MM-yyyy' }}</span>
+                      </div>
+
+                      <div class="issue-title">#{{ i.issueId }} {{ i.summary }}</div>
+                      <div class="issue-desc">{{ i.description }}</div>
+
+                      <div class="issue-footer">
+                        <div class="d-flex align-items-center gap-2 min-w-0">
+                          <img [src]="getAssigneePhoto(i)" class="rounded-circle issue-avatar" alt="assignee" />
+                          <span class="issue-assignee text-truncate">{{ getAssigneeName(i) }}</span>
+                        </div>
+
+                        <span class="badge" [ngClass]="priorityBadgeClass(i.priority)">{{ i.priority }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- COMPLETED -->
+              <div class="col-md-3">
+                <div class="board-column col-done">
+                  <div class="column-header">
+                    <div class="d-flex align-items-center justify-content-between">
+                      <div class="d-flex align-items-center gap-2">
+                        <span class="column-title d-flex align-items-center gap-2">
+                          <i class="bi bi-check-circle-fill text-success"></i>
+                           COMPLETED</span>
+                        <span class="badge rounded-pill text-bg-secondary">{{ completed.length }}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="column-body" *ngIf="completed.length > 0">
+                    <div *ngFor="let i of completed; trackBy: trackByIssueId" class="issue-card" (click)="onIssueCardClick(i)"
+                           style="cursor: pointer;">
+                      <div class="issue-top">
+                        <span class="issue-meta">Id: {{ i.issueId }}</span>
+                        <span class="issue-meta">{{ i.createdOn | date:'dd-MM-yyyy' }}</span>
+                      </div>
+
+                      <div class="issue-title">#{{ i.issueId }} {{ i.summary }}</div>
+                      <div class="issue-desc">{{ i.description }}</div>
+
+                      <div class="issue-footer">
+                        <div class="d-flex align-items-center gap-2 min-w-0">
+                          <img [src]="getAssigneePhoto(i)" class="rounded-circle issue-avatar" alt="assignee" />
+                          <span class="issue-assignee text-truncate">{{ getAssigneeName(i) }}</span>
+                        </div>
+
+                        <span class="badge" [ngClass]="priorityBadgeClass(i.priority)">{{ i.priority }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div> 
+          </div> 
+
+        </div> 
+      </div> 
+
+      <!-- CREATE PROJECT SECTION -->
+      <div *ngIf="section === 'createProject'">
+        <app-create-project
+          (projectCreated)="onProjectCreated()"
+          (cancelClicked)="onCreateProjectCancel()">
+        </app-create-project>
+      </div>
+
+      <!-- CREATE ISSUE SECTION -->
+   <div *ngIf="section === 'createIssue'">
+    <app-create-issue
+    [defaultProjectId]="selectedProject?.projectId"
+    (issueCreated)="onIssueCreated($event)"
+    (cancelClicked)="onCreateIssueCancel()">
+  </app-create-issue>
+</div>
+<!-- ISSUE DETAILS SECTION -->
+<div *ngIf="section === 'issueDetails' && selectedIssueId">
+  <app-issue-details
+    [issueId]="selectedIssueId"
+    (backToBoard)="onBackToBoard()"
+    (editIssue)="onEditIssue($event)">
+  </app-issue-details>
+</div>
+
+<!-- EDIT ISSUE SECTION -->
+<div *ngIf="section === 'editIssue' && selectedIssueId">
+  <app-edit-issue
+    [issueId]="selectedIssueId"
+    (saved)="onIssueSaved($event)"
+    (cancelled)="onEditIssueCancelled()">
+  </app-edit-issue>
+</div>
+
+<div *ngIf="section === 'deleteProject'" class="py-2">
+  <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
+    <div>
+      <h5 class="mb-1 fw-semibold">Delete projects</h5>
+      <div class="text-body-secondary small">Deleted projects can’t be recovered.</div>
+    </div>
+    <button class="btn btn-outline-dark"
+            (click)="section='dashboard'">
+            <i class="bi bi-arrow-left"></i>
+      Back to Dashboard
+    </button>
+  </div>
+
+  <div *ngIf="projects.length === 0" class="alert alert-light border text-center mb-0">
+    <div class="fw-medium">No projects to delete</div>
+    <div class="text-body-secondary small">Create a project!</div>
+  </div>
+
+  <!-- Project cards -->
+  <div *ngIf="projects.length > 0" class="row g-3">
+    <div class="col-md-4" *ngFor="let p of projects">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-3">
+          <div class="d-flex align-items-start justify-content-between gap-2">
+            <div class="me-2">
+              <div class="fw-semibold mb-1" style="font-size: 1rem;">
+                {{ p.projectName }}
+              </div>
+              <div class="text-body-secondary small">
+                <span class="me-2"><span class="fw-medium">Start:</span> {{ p.startDate | date:'yyyy-MM-dd' }}</span>
+                <span><span class="fw-medium">End:</span> {{ p.endDate | date:'yyyy-MM-dd' }}</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-outline-danger btn-sm"
+              (click)="deleteProjectFromList(p.projectId)"
+              aria-label="Delete project">
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+    </div> 
+  </div> 
+</div> 

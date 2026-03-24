@@ -1,0 +1,38 @@
+:host{
+  --sidebar-bg: #1f2937;
+  --sidebar-bg-hover: #111827;
+  --sidebar-focus: rgba(31,41,55,.25);
+}
+:host .cp-actions .btn.btn-primary,
+:host .cp-actions button[type="submit"]{
+  background-color: var(--sidebar-bg) !important;
+  border-color: var(--sidebar-bg) !important;
+  color: #fff !important;
+}
+:host .cp-actions .btn.btn-primary:hover,
+:host .cp-actions button[type="submit"]:hover{
+  background-color: var(--sidebar-bg-hover) !important;
+  border-color: var(--sidebar-bg-hover) !important;
+}
+:host .cp-actions .btn.btn-primary:focus{
+  box-shadow: 0 0 0 .2rem var(--sidebar-focus) !important;
+}
+:host .cp-actions .btn.btn-outline-light,
+:host .cp-actions .btn.btn-outline-secondary,
+:host .cp-actions button[type="reset"]{
+  color: var(--sidebar-bg) !important;
+  border-color: var(--sidebar-bg) !important;
+  background: #fff !important;
+}
+:host .cp-actions .btn.btn-outline-light:hover,
+:host .cp-actions .btn.btn-outline-secondary:hover,
+:host .cp-actions button[type="reset"]:hover{
+  color: #fff !important;
+  background: var(--sidebar-bg) !important;
+  border-color: var(--sidebar-bg) !important;
+}
+:host .cp-actions .btn.btn-outline-light:focus,
+:host .cp-actions .btn.btn-outline-secondary:focus,
+:host .cp-actions button[type="reset"]:focus{
+  box-shadow: 0 0 0 .2rem var(--sidebar-focus) !important;
+}

@@ -1,0 +1,70 @@
+<header class="app-header">
+  <div class="header-box">
+    <div class="app-title">Issue Tracking System</div>
+  </div>
+</header>
+
+<div class="container">
+  <h2>Login</h2>
+
+  <form #f="ngForm" (ngSubmit)="onSubmit(f)">
+    <!-- Email -->
+    <div class="form-group">
+      <label>Email</label>
+      <input
+        type="email"
+        class="form-control"
+        name="email"
+        [(ngModel)]="model.email"
+        #email="ngModel"
+        required
+        email
+      />
+      <div class="text-danger" *ngIf="email.invalid && (email.touched || email.dirty)">
+        <div *ngIf="email.errors?.['required']">Email is required.</div>
+        <div *ngIf="email.errors?.['email']">Enter a valid email.</div>
+      </div>
+    </div>
+
+    <!-- Password -->
+    <div class="form-group">
+      <label>Password</label>
+      <input
+        type="password"
+        class="form-control"
+        name="password"
+        [(ngModel)]="model.password"
+        #password="ngModel"
+        required
+        minlength="8"
+        pattern="^(?=.*[A-Za-z])(?=.*\d).+$"
+      />
+      <div class="text-danger" *ngIf="password.invalid && (password.touched || password.dirty)">
+        <div *ngIf="password.errors?.['required']">Password is required.</div>
+        <div *ngIf="password.errors?.['minlength']">Minimum 8 characters.</div>
+        <div *ngIf="password.errors?.['pattern']">Must include a letter and number.</div>
+      </div>
+    </div>
+
+   
+
+    <button class="btn btn-primary" type="submit" [disabled]="f.invalid">
+  Login
+</button>
+ <div class="text-danger" *ngIf="errorMessage" style="margin-bottom: 10px; font-weight: 600; text-align: center;">{{ errorMessage }}</div>
+
+    <div style="text-align:center; margin-top: 14px; color:#6b7280; font-weight:600; font-size:14px;">
+  Don't have an account?
+  <a class="btn btn-link" routerLink="/signup">Signup</a>
+</div>
+  </form>
+
+
+</div>
+<footer class="app-footer">
+    <div class="app-footer-inner">
+      &copy; 2024 Issue Tracking System. All rights reserved.
+    </div>
+  </footer>
+
+

@@ -1,0 +1,77 @@
+<header class="app-header">
+  <div class="header-box">
+    <div class="app-title">Issue Tracking System</div>
+  </div>
+</header>
+<div class="container">
+  <h2>Sign Up</h2>
+
+  <form [formGroup]="signupForm" (ngSubmit)="onSubmit()">
+    <div class="form-group">
+      <label for="name">Name</label>
+      <input id="name" class="form-control" type="text" formControlName="name" />
+      <div class="text-danger" *ngIf="signupForm.get('name')?.touched && signupForm.get('name')?.invalid">
+
+  <div *ngIf="signupForm.get('name')?.errors?.['required']">
+    Name is required.
+  </div>
+
+  <div *ngIf="!signupForm.get('name')?.errors?.['required'] && signupForm.get('name')?.errors?.['pattern']">
+    Name must contain letters only (no numbers).
+  </div>
+
+</div>
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input id="email" class="form-control" type="email" formControlName="email" />
+      <div class="text-danger" *ngIf="showError('email')">
+        <div *ngIf="signupForm.get('email')?.errors?.['required']">Email is required.</div>
+        <div *ngIf="signupForm.get('email')?.errors?.['email']">Enter a valid email.</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input id="password" class="form-control" type="password" formControlName="password" />
+      <div class="text-danger" *ngIf="showError('password')">
+        <div *ngIf="signupForm.get('password')?.errors?.['required']">Password is required.</div>
+        <div *ngIf="signupForm.get('password')?.errors?.['minlength']">Minimum 8 characters.</div>
+        <div *ngIf="signupForm.get('password')?.errors?.['pattern']">Must contain a letter and a number.</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="profile">Profile image URL</label>
+      <input
+        id="profile"
+        class="form-control"
+        type="text"
+        formControlName="profile"
+        placeholder="https://example.com/photo.jpg"
+      />
+      <div class="text-danger" *ngIf="showError('profile')">
+        <div *ngIf="signupForm.get('profile')?.errors?.['required']">Profile image URL is required.</div>
+        <div *ngIf="signupForm.get('profile')?.errors?.['pattern']">Enter a valid image URL.</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="role">Role</label>
+      <select id="role" class="form-control" formControlName="role">
+        <option value="" disabled>Select role</option>
+        <option *ngFor="let r of roles" [value]="r.value">{{ r.label }}</option>
+      </select>
+      <div class="text-danger" *ngIf="showError('role')">Role is required.</div>
+    </div>
+
+    <button class="btn btn-primary" type="submit" [disabled]="signupForm.invalid">Submit</button>
+    <a class="btn btn-link" routerLink="/login">Login</a>
+  </form>
+</div>
+<footer class="app-footer">
+  <div class="app-footer-inner">
+    © 2024 Issue Tracking System
+  </div>
+</footer>

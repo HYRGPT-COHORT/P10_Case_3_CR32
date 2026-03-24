@@ -1,0 +1,143 @@
+<div class="card shadow-sm">
+  <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+    <h5 class="mb-0 d-flex align-items-center gap-2"><i class="bi bi-plus-circle-fill"></i> Create Issue</h5>
+    <button class="btn btn-outline-light btn-sm" type="button" (click)="cancel()" [disabled]="isSubmitting">
+     <i class="bi bi-arrow-left"></i> Back to dashboard
+    </button>
+  </div>
+
+  <div class="card-body">
+    <div *ngIf="serverError" class="alert alert-danger mb-3">
+      {{ serverError }}
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="row g-2">
+        <!-- Summary -->
+        <div class="col-md-12">
+          <label class="form-label">Summary <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" formControlName="summary" maxlength="150"
+                 placeholder="Enter summary (max 150)" [class.is-invalid]="c('summary').touched && c('summary').invalid" />
+          <div class="invalid-feedback" *ngIf="c('summary').touched && c('summary').invalid">
+            <div *ngIf="c('summary').errors?.['required']">Summary is required.</div>
+            <div *ngIf="c('summary').errors?.['maxlength']">Max length is 150.</div>
+            <div *ngIf="c('summary').errors?.['pattern']">
+              No special characters except - / | , .
+            </div>
+          </div>
+        </div>
+
+        <!-- Type -->
+        <div class="col-md-4">
+          <label class="form-label">Type <span class="text-danger">*</span></label>
+          <select class="form-select" formControlName="type"
+                  [class.is-invalid]="c('type').touched && c('type').invalid">
+            <option value="" disabled>Select type</option>
+            <option *ngFor="let o of typeOptions" [value]="o.value">{{ o.label }}</option>
+          </select>
+          <div class="invalid-feedback" *ngIf="c('type').touched && c('type').errors?.['required']">
+            Type is required.
+          </div>
+        </div>
+
+        <!-- Project -->
+        <div class="col-md-4">
+          <label class="form-label">Project <span class="text-danger">*</span></label>
+          <select class="form-select" formControlName="projectId"
+                  [class.is-invalid]="c('projectId').touched && c('projectId').invalid">
+            <option [ngValue]="null" disabled>Select project</option>
+            <option *ngFor="let p of projects" [ngValue]="p.projectId">{{ p.projectName }}</option>
+          </select>
+          <div class="invalid-feedback" *ngIf="c('projectId').touched && c('projectId').errors?.['required']">
+            Project is required.
+          </div>
+        </div>
+
+        <!-- Priority -->
+        <div class="col-md-4">
+          <label class="form-label">Priority <span class="text-danger">*</span></label>
+          <select class="form-select" formControlName="priority"
+                  [class.is-invalid]="c('priority').touched && c('priority').invalid">
+            <option value="" disabled>Select priority</option>
+            <option *ngFor="let o of priorityOptions" [value]="o.value">{{ o.label }}</option>
+          </select>
+          <div class="invalid-feedback" *ngIf="c('priority').touched && c('priority').errors?.['required']">
+            Priority is required.
+          </div>
+        </div>
+
+        <!-- Assignee -->
+        <div class="col-md-6">
+          <label class="form-label">Assignee <span class="text-danger">*</span></label>
+          <select class="form-select" formControlName="assigneeId"
+                  [class.is-invalid]="c('assigneeId').touched && c('assigneeId').invalid">
+            <option [ngValue]="null" disabled>Select assignee</option>
+            <option *ngFor="let u of assignees" [ngValue]="u.userId">{{ u.name }}</option>
+          </select>
+          <div class="invalid-feedback" *ngIf="c('assigneeId').touched && c('assigneeId').errors?.['required']">
+            Assignee is required.
+          </div>
+        </div>
+
+        <!-- Tags -->
+        <div class="col-md-6">
+          <label class="form-label">Tags</label>
+          <input type="text" class="form-control" formControlName="tags" maxlength="100"
+                 placeholder="e.g., UI, backend (max 100)"
+                 [class.is-invalid]="c('tags').touched && c('tags').invalid" />
+          <div class="invalid-feedback" *ngIf="c('tags').touched && c('tags').errors?.['maxlength']">
+            Max length is 100.
+          </div>
+        </div>
+
+        <!-- Story Points -->
+        <div class="col-md-6">
+          <label class="form-label">Story Point</label>
+          <input type="number" class="form-control" formControlName="storyPoints"
+                 placeholder="e.g., 2, 3, 5, 7, 11"
+                 [class.is-invalid]="c('storyPoints').touched && c('storyPoints').invalid" />
+          <div class="invalid-feedback" *ngIf="c('storyPoints').touched && c('storyPoints').errors?.['prime']">
+            Story point must be a prime number (2, 3, 5, 7, 11...).
+          </div>
+        </div>
+
+        <!-- Sprint -->
+        <div class="col-md-6">
+          <label class="form-label">Sprint (1,2,3...)</label>
+          <input type="text" class="form-control" formControlName="sprint"
+                 placeholder="Enter sprint number"
+                 [class.is-invalid]="c('sprint').touched && c('sprint').invalid" />
+          <div class="invalid-feedback" *ngIf="c('sprint').touched && c('sprint').errors?.['positiveInt']">
+            Sprint must be a positive number (1,2,3...).
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="col-md-12">
+          <label class="form-label">Description</label>
+          <textarea rows="3" class="form-control" formControlName="description" maxlength="500"
+                    placeholder="Optional (max 500)"
+                    [class.is-invalid]="c('description').touched && c('description').invalid"></textarea>
+          <div class="invalid-feedback" *ngIf="c('description').touched && c('description').errors?.['maxlength']">
+            Max length is 500.
+          </div>
+        </div>
+      </div>
+
+      <hr class="my-2" />
+
+      <div class="d-flex gap-2 justify-content-end">
+        <button class="btn btn-secondary" type="button" (click)="reset()" [disabled]="isSubmitting">
+          Reset
+        </button>
+
+        <button class="btn btn-success" type="submit"
+                [disabled]="form.invalid || isSubmitting">
+          <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+          Create
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+

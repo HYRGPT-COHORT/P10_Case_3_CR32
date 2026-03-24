@@ -1,0 +1,29 @@
+.breadcrumb-link {
+  color: #007CB0;
+  cursor: pointer;
+  font-weight: 600;
+}
+.issue-title {
+  color: #ED8B00;
+}
+.k {
+  color: #63666A;
+  font-weight: 700;
+  margin-right: 6px;
+}
+.v {
+  color: #1b1b1b;
+}
+.tag-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #C4D600;
+  color: #1b1b1b;
+  font-weight: 700;
+  font-size: 12px;
+}
+.details-grid .col-md-6 {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
